@@ -6,19 +6,6 @@ import pandas as pd
 import time
 import logging
 import datetime
-import serial
-
-# Initialize serial port
-def init_serial():
-    global ser
-    ser = serial.Serial()
-    ser.baudrate = 9600
-    ser.bytesize = 8
-    ser.port = "COM6"  # Replace with your actual COM port
-    ser.timeout = 10
-    ser.open()
-
-init_serial()
 
 # Dlib  / Use frontal face detector of Dlib
 detector = dlib.get_frontal_face_detector()
@@ -151,11 +138,9 @@ class Face_Recognizer:
 
     def attendance(self, name):
         if name != "unknown":
-            ser.write(b'1')
-            print(f"{name} recognized and '1' sent via COM port")
+            print(f"{name} recognized")
         else:
-            ser.write(b'2')
-            print(f"Unknown face or no face detected and '2' sent via COM port")
+            print(f"Unknown face or no face detected")
 
     def process(self, stream):
         if self.get_face_database():
@@ -220,8 +205,7 @@ class Face_Recognizer:
                     if self.current_frame_face_cnt == 0:
                         logging.debug("No faces in this frame!!!")
                         self.current_frame_face_name_list = []
-                        ser.write(b'2')  # No face detected, send 'z'
-                        print("No face detected and 'z' sent via COM port")
+                        print("No face detected")
 
                     else:
                         logging.debug("scene 2.2 Get faces in this frame and do face recognition")

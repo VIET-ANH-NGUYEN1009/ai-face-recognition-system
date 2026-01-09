@@ -145,26 +145,30 @@ class Face_Register:
 
     # Mkdir for saving photos and csv
     def pre_work_mkdir(self):
-        # Create folders to save face images and csv
-        if os.path.isdir(self.path_photos_from_camera):
-            pass
-        else:
-            os.mkdir(self.path_photos_from_camera)
+    # Tạo thư mục lưu ảnh và csv nếu chưa có
+        if not os.path.exists(self.path_photos_from_camera):
+            os.makedirs(self.path_photos_from_camera)
+            # Tạo file placeholder nếu muốn
+            placeholder = os.path.join(self.path_photos_from_camera, "README.txt")
+            with open(placeholder, "w") as f:
+                f.write("ok.\n")
+
 
     # Start from person_x+1
     def check_existing_faces_cnt(self):
-        if os.listdir("data/data_faces_from_camera/"):
-            # Get the order of latest person
-            person_list = os.listdir("data/data_faces_from_camera/")
+        if os.path.isdir(self.path_photos_from_camera):
+            person_list = os.listdir(self.path_photos_from_camera)
             person_num_list = []
             for person in person_list:
-                person_order = person.split('_')[1].split('_')[0]
-                person_num_list.append(int(person_order))
-            self.existing_faces_cnt = max(person_num_list)
-
-        # Start from person_1
+                # Chỉ xử lý thư mục có tên bắt đầu bằng "person_" và có ít nhất 2 phần sau split
+                if person.startswith("person_"):
+                    parts = person.split('_')
+                    if len(parts) >= 2 and parts[1].isdigit():
+                        person_num_list.append(int(parts[1]))
+            self.existing_faces_cnt = max(person_num_list) if person_num_list else 0
         else:
             self.existing_faces_cnt = 0
+
 
     # Update FPS of Video stream
     def update_fps(self):
